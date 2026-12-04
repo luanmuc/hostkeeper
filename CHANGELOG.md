@@ -1,3 +1,35 @@
+## v1.1.7（2026-12-10）
+
+- 触发：`lx-music-source` v9.4.0 / R85 把星海后端从被注册局封禁的 `zddyr.top` 迁到官方新域 `yy.kxwa.top`。HostKeeper 若把新域当广告域拦截，音源会整条不可用；用户明确要求“加呀，避免拦截”。
+- 变更：`allow-default.list` 23 → **24 条**，第三方聚合段新增 `*.kxwa.top`；旧 `*.zddyr.top` 保留，兼容仍在使用旧域名的历史客户端。只改随包放行数据，不改 `allow_seed()` 逻辑。
+- 合并：既有设备下次启动 `ensure_dirs()` 时自动补入缺失的 `*.kxwa.top` 1 条；用户自定义规则逐字保留、不重排；清单缺失静默，不破坏 `allow.list`。
+- 契约：`scripts/check.sh` 新增 v1.1.7 段——24 条下限、`*.kxwa.top` 必须存在、`*.zddyr.top` 必须保留、allow 与三个 block 清单零交集。
+- 版本：v1.1.6 → v1.1.7，versionCode 17 → 18；五处版本串与三处 `?v=` 同步。
+- 验证：`check.sh` 全绿（RC=0）；`allow_seed` 16/16 PASS（Q-01~Q-09：全新 24 条、既有 23 条只补 1 条、用户行保留、幂等、缺换行不粘连、缺清单静默、`yy.kxwa.top` 命中通配、三个反例不命中、allow/block 零交集）；真实 `AWK_COMPILE` 端到端：输入 4 个域名，`yy.kxwa.top`/`m701.music.126.net`/`api.kugou.com` 被放行，`evil.example.com` 输出 `0.0.0.0`，`ALLOWED=3`；包 453,663 字节，SHA256 `14792cc8a8960c14e7d65e1624526c1a2090d0575dbb6769b9da76c08aa79b0f`；`unzip -t` 通过。
+- 边界：hosts 层只能保证“HostKeeper 自身不拦 `yy.kxwa.top`”；第三方列表若含同域也会被 allow 规则过滤，但 HTTPDNS/IP 直连不经过 hosts，不在本模块能力内。
+- 状态：本地单一提交（由 v1.1.6 提交 amend 而来，未推送）；tag / GitHub Release 未创建。真机 v1.1.6→v1.1.7 升级、星海实际播放、管理器矩阵、重启/断电、72h/7d 长稳仍 BLOCKED。
+
+## v1.1.6（2026-12-05）
+
+- 触发：用户要求「把小米的去掉」。v1.1.5 的酷安集含米盟 2 条（`api.ad.xiaomi.com`、`sdkconfig.ad.xiaomi.com`），该组属于小米系联盟广告域；hosts 是全局解析表，拦了会顺带清掉小米应用商店/浏览器的推荐位，不只是酷安。
+- 变更：`block-default-coolapk.list` 由 19 条缩到 **17 条**——TopOn/Anythink 13 条 + 穿山甲素材/日志 4 条；删除米盟分组并在清单头注明移除原因，防止以后又被“补全”回去。block 合计 32 + 17 = **49 条**。
+- 迁移：新增 `block_purge_mimo()`；`$BLOCKF.purge-v1` 不存在时从 `block.list` 删除米盟两域后写 marker，只执行一次。刷过 v1.1.5（51 条含米盟）的设备升级后会自动清到 49 条，不会残留；之后用户自己再加同名规则不会被再次删除。
+- 契约：`scripts/check.sh` 的酷安段由「≥19 条 + 断言 `api.ad.xiaomi.com` 存在」改为「≥17 条 + 断言米盟两域不得出现」，把这次取舍固化成回归断言。
+- 版本：v1.1.5 → v1.1.6，versionCode 16 → 17；五处版本串与三处 `?v=` 同步。
+- 验证：`check.sh` 全绿（RC=0）；`block_seed` 34/34 PASS（全新 49 条、v1.1.3→v1.1.6 补 33 条、v1.1.4→v1.1.6 只补 17 条、v1.1.1→v1.1.6 补 49 条、v1.1.5→v1.1.6 一次性清掉米盟 2 条、用户行保留、幂等、跨清单去重、缺清单留 marker 重试、通配跳过）；编译回归 9/9 PASS（49 条源列表无命中仍输出 `0.0.0.0`，米盟两域确实不出现）；包 453,599 字节，SHA256 `b9b706f75fee2acee53173df93fc1d67fe93d1d0677ffdbe6132a6e34320b3d4`；`unzip -t` 通过。
+- 边界：仍只承诺「酷安第三方聚合广告链路已阻断」；`api.coolapk.com` 自营广告、HTTPDNS `203.107.1.1`、IP 直连、已缓存素材不在 hosts 能力内。米盟移除后小米系广告位恢复正常，酷安若走米盟渠道则这条链路不再被拦。
+- 状态：本地中间态，未单独提交；已并入 v1.1.7 单一提交，未推送。酷安真机实测、升级迁移、管理器矩阵、重启/断电、72h/7d 长稳仍 BLOCKED。
+
+## v1.1.5（2026-12-04）
+
+- 触发：用户要求屏蔽酷安（`com.coolapk.market`）全部广告。以官网下载的 16.7.4 arm64（113,930,266 字节，SHA256 `fc5bfcd8…`）做静态取证，DEX 域名清单 199 条，确认双聚合结构：TopOn/Anythink（`assets/anythink/pl/46/6.6.52-7.8.1.4-0.jar`）+ 穿山甲 GroMore（`assets/SDK_Setting_5014732.json`）；直投实际打包穿山甲 CSJ、优量汇 GDT（`assets/gdt_plugin/gdtadv2.jar`）、米盟 Mimo。取证全文见 `notes/research/COOLAPK-AD-SOURCE-2026-12-04.md`。
+- 新增：随包 `block-default-coolapk.list`，19 条精确域名——TopOn 13 条（8 个 `anythinktech.com`：`adx`、`adxcn-tk`、`cn-api`、`cn-api-sec`、`cn-da`、`cn-tk`、`se`、`ssapi`；5 个 `statisticslinks.com`：`adx-micro`、`adx-strategy-api-cn`、`adx-tk-sz`、`da`、`tk`）、米盟 2 条（`api.ad.xiaomi.com`、`sdkconfig.ad.xiaomi.com`）、穿山甲素材/日志 4 条（`sf3-fe-tos.pglstatp-toutiao.com`、`success.ctobsnssdk.com`、`toblog.ctobsnssdk.com`、`tobapplog.ctobsnssdk.com`）。与既有 32 条合计 51 条。
+- 合并：`block_seed()` 扩为三段独立合并，新增 `$BLOCKF.seed-v3`；`BLOCKD3` 指向新清单。v1.1.4 升级时 `seed-v1`/`seed-v2` 已存在，只补 19 条酷安规则；任一段成功才写该段 marker，缺文件不写 marker 以便重试。
+- 版本：v1.1.4 → v1.1.5，versionCode 15 → 16；五处版本串与三处 `?v=` 同步，`package.sh` 打包清单加入新清单，`check.sh` 新增 v1.1.5 契约段。
+- 验证：`check.sh` 全绿（RC=0）；`block_seed` 27/27 PASS（全新 51 条、v1.1.3→v1.1.5 补 35 条、v1.1.4→v1.1.5 只补 19 条、v1.1.1→v1.1.5 补 51 条、用户行保留、幂等、跨清单去重、末尾换行、缺清单留 marker 重试、通配跳过）；编译回归 9/9 PASS（51 条源列表无命中仍输出 `0.0.0.0`）；包 453,188 字节，SHA256 `777b9e6d36b1159c61bc67f9977f6dea097b6fc59089820644eae2dddb5f24ac`；`unzip -t` 通过。
+- 边界：hosts 只能阻断域名解析。酷安自营广告走 `api.coolapk.com` 自定义 Adapter（`CoolapkTOCustomSplashAdapter`、`CoolapkGMCustomSplashLoader`、`CoolapkSplashAdSource`），且使用阿里云 HTTPDNS（`203.107.1.1`）时可能绕过 hosts；已缓存素材首启仍可能展示。因此本版承诺的是「第三方广告链路已阻断」，不是「酷安零广告」。
+- 状态：本地中间态，**未单独发布**；v1.1.5 的 19 条含米盟 2 条，按用户要求已在 v1.1.6 移除，本版被 v1.1.6 取代。
+
 ## v1.1.4（2026-11-20）
 
 - 触发：用户安装 v1.1.3 后顺丰同城骑士开屏广告仍出现。v1.1.3 只覆盖 5 条 ToBid/美数聚合入口 + 11 条 GDT 漏项，未覆盖 Pangle/Gromore、Sigmob、AdScope、Octopus、泛为这一层 ADN；本次按实测反馈补下一层。

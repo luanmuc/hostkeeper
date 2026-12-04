@@ -167,6 +167,43 @@ grep -qF 'BLOCKD2=$MODDIR/block-default-adn.list' hostkeeper.sh && ok 'BLOCKD2 p
 grep -qF '$BLOCKF.seed-v2' hostkeeper.sh && ok 'ADN seed marker present' || bad 'ADN seed marker is missing'
 grep -qF 'block-default-adn.list' scripts/package.sh && ok 'packaging includes block-default-adn.list' || bad 'packaging misses block-default-adn.list'
 
+printf '\nv1.1.6 Coolapk blocklist delta\n'
+[ -f block-default-coolapk.list ] && ok 'block-default-coolapk.list shipped' || bad 'block-default-coolapk.list is missing'
+N_CP=$(grep -vcE '^#|^$' block-default-coolapk.list 2>/dev/null || true)
+N_CP=${N_CP:-0}
+[ "$N_CP" -ge 17 ] && ok "block-default-coolapk.list has $N_CP rules" || bad "block-default-coolapk.list has only $N_CP rules"
+if grep -qE '^\*\.' block-default-coolapk.list; then
+  bad 'block-default-coolapk.list contains wildcard rules'
+else
+  ok 'block-default-coolapk.list uses exact domains only'
+fi
+grep -qxF 'adx.anythinktech.com' block-default-coolapk.list && ok 'TopOn bid entry present' || bad 'TopOn bid entry is missing'
+grep -qxF 'cn-api.anythinktech.com' block-default-coolapk.list && ok 'TopOn config entry present' || bad 'TopOn config entry is missing'
+grep -qxF 'ssapi.anythinktech.com' block-default-coolapk.list && ok 'TopOn waterfall entry present' || bad 'TopOn waterfall entry is missing'
+if grep -qE '^(api\.ad\.xiaomi\.com|sdkconfig\.ad\.xiaomi\.com)$' block-default-coolapk.list; then
+  bad 'Mimo entries must stay out of the Coolapk list'
+else
+  ok 'Mimo entries intentionally excluded'
+fi
+grep -qxF 'sf3-fe-tos.pglstatp-toutiao.com' block-default-coolapk.list && ok 'Pangle material CDN present' || bad 'Pangle material CDN is missing'
+grep -qF 'block_purge_mimo' hostkeeper.sh && ok 'Mimo purge migration present' || bad 'Mimo purge migration is missing'
+grep -qF 'purge-v1' hostkeeper.sh && ok 'Mimo purge marker present' || bad 'Mimo purge marker is missing'
+grep -qF 'BLOCKD3=$MODDIR/block-default-coolapk.list' hostkeeper.sh && ok 'BLOCKD3 points at the shipped Coolapk list' || bad 'BLOCKD3 path is wrong'
+grep -qF '$BLOCKF.seed-v3' hostkeeper.sh && ok 'Coolapk seed marker present' || bad 'Coolapk seed marker is missing'
+grep -qF 'block-default-coolapk.list' scripts/package.sh && ok 'packaging includes block-default-coolapk.list' || bad 'packaging misses block-default-coolapk.list'
+
+printf '\nv1.1.7 Xinghai new-domain allow delta\n'
+N_ALLOW=$(grep -vcE '^#|^$' allow-default.list 2>/dev/null || true)
+N_ALLOW=${N_ALLOW:-0}
+[ "$N_ALLOW" -ge 24 ] && ok "allow-default.list has $N_ALLOW rules" || bad "allow-default.list has only $N_ALLOW rules"
+grep -qxF '*.kxwa.top' allow-default.list && ok 'Xinghai new-domain allow rule present' || bad 'Xinghai new-domain allow rule is missing'
+grep -qxF '*.zddyr.top' allow-default.list && ok 'Xinghai legacy-domain allow rule retained' || bad 'Xinghai legacy-domain allow rule is missing'
+if awk 'FNR==NR { if ($0 !~ /^#/ && $0 != "") a[$0]=1; next } $0 !~ /^#/ && $0 != "" && ($0 in a) { hit=1 } END { exit hit ? 0 : 1 }' allow-default.list block-default.list block-default-adn.list block-default-coolapk.list >/dev/null 2>&1; then
+  bad 'allow-default.list overlaps a block list'
+else
+  ok 'allow-default.list does not overlap block lists'
+fi
+
 printf '\nv1.1.1 final contract\n'
 
 grep -qF 'source_error_text' hostkeeper.sh && ok 'source failure text mapping present' || bad 'source failure text mapping is missing'

@@ -19,8 +19,8 @@ umask 022
 PATH=/system/bin:/system/xbin:/vendor/bin:${PATH:-/bin}
 export PATH
 
-HK_VER=v1.1.4
-HK_VCODE=15
+HK_VER=v1.1.7
+HK_VCODE=18
 SELF=$0
 case $SELF in /*) ;; *) SELF=$(pwd)/$SELF ;; esac
 MODDIR=${HK_MODDIR:-${SELF%/*}}
@@ -38,6 +38,7 @@ ALLOWF=$RULESD/allow.list
 ALLOWD=$MODDIR/allow-default.list
 BLOCKD=$MODDIR/block-default.list
 BLOCKD2=$MODDIR/block-default-adn.list
+BLOCKD3=$MODDIR/block-default-coolapk.list
 BLOCKF=$RULESD/block.list
 CACHED=$DATA/cache
 LISTSD=$CACHED/lists
@@ -680,12 +681,39 @@ block_seed_one() {
   return 0
 }
 
+block_purge_mimo() {
+  # v1.1.6 迁移：v1.1.5 曾把米盟两域写入 block.list；三段 marker 只防回填，不负责删除。
+  # 首次运行移除这两条内置规则，之后写 $BLOCKF.purge-v1 不再执行。
+  # 用户若自行添加同名规则也会被清理一次，属本次取舍。
+  [ -f "$BLOCKF.purge-v1" ] && return 0
+  _bp_hit=0
+  if [ -f "$BLOCKF" ]; then
+    if grep -qxF -e 'api.ad.xiaomi.com' -e 'sdkconfig.ad.xiaomi.com' "$BLOCKF" 2>/dev/null; then
+      _bp_hit=1
+    fi
+    _bp_tmp=$BLOCKF.purge.$$
+    _bp_rc=0
+    grep -vxF -e 'api.ad.xiaomi.com' -e 'sdkconfig.ad.xiaomi.com' "$BLOCKF" > "$_bp_tmp" 2>/dev/null || _bp_rc=$?
+    if [ "$_bp_rc" -le 1 ] && [ -f "$_bp_tmp" ]; then
+      mv -f "$_bp_tmp" "$BLOCKF" 2>/dev/null
+    fi
+    rm -f "$_bp_tmp" 2>/dev/null
+  fi
+  : > "$BLOCKF.purge-v1" 2>/dev/null
+  if [ "$_bp_hit" = 1 ] && command -v log >/dev/null 2>&1; then
+    log I "block_seed: 已移除米盟内置拦截（v1.1.6）"
+  fi
+  return 0
+}
+
 block_seed() {
-  # v1.1.3 基础集 + v1.1.4 ADN 补充集。两份 marker 独立，
-  # 旧 seed-v1 不会阻止新版 ADN 规则写入；任一份失败可下次重试。
+  # v1.1.3 基础集 + v1.1.4 ADN 补充集 + v1.1.6 酷安定向集。三段 marker 独立，
+  # 旧 seed-v1/seed-v2 不会阻止新版规则写入；任一段失败可下次重试。
   [ -f "$BLOCKF" ] || : > "$BLOCKF" 2>/dev/null
+  block_purge_mimo
   block_seed_one "$BLOCKD" "$BLOCKF.seed-v1"
   block_seed_one "$BLOCKD2" "$BLOCKF.seed-v2"
+  block_seed_one "$BLOCKD3" "$BLOCKF.seed-v3"
   return 0
 }
 

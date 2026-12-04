@@ -1,0 +1,31 @@
+# HostKeeper 内置拦截清单 —— 酷安（com.coolapk.market）广告规则（v1.1.6）
+# 依据：酷安 16.7.4（arm64，SHA256 fc5bfcd8…）静态取证，2026-12-04
+#       DEX 字符串 + assets/anythink + assets/SDK_Setting_5014732.json + Manifest 组件
+# 用途：阻断 TopOn（Anythink）聚合初始化/竞价/瀑布流、穿山甲广告素材与事件上报。
+#       酷安自营广告走 api.coolapk.com，域名层无法单独拦截。
+# 不含米盟（api.ad.xiaomi.com / sdkconfig.ad.xiaomi.com）：该组属于小米系联盟广告域，
+#       全局 hosts 拦截会顺带清掉小米应用商店/浏览器的推荐位；v1.1.6 按用户要求移除。
+# 格式：精确域名，一行一条；不支持 *. 通配。注释与空行不会进入 block.list。
+#
+# —— TopOn / Anythink 请求与竞价 ——
+adx.anythinktech.com
+adxcn-tk.anythinktech.com
+cn-api.anythinktech.com
+cn-api-sec.anythinktech.com
+cn-da.anythinktech.com
+cn-tk.anythinktech.com
+se.anythinktech.com
+ssapi.anythinktech.com
+
+# —— TopOn 统计与归因 ——
+adx-micro.statisticslinks.com
+adx-strategy-api-cn.statisticslinks.com
+adx-tk-sz.statisticslinks.com
+da.statisticslinks.com
+tk.statisticslinks.com
+
+# —— 穿山甲广告素材与事件上报 ——
+sf3-fe-tos.pglstatp-toutiao.com
+success.ctobsnssdk.com
+toblog.ctobsnssdk.com
+tobapplog.ctobsnssdk.com

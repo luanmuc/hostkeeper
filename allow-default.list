@@ -25,6 +25,8 @@ u.y.163.com
 # —— 第三方聚合 / 中转源 ——
 *.oiapi.net
 *.lzmhhh.com
+# v1.1.7：星海 v3.2.23 官方新域（yy.kxwa.top）；旧 *.zddyr.top 保留兼容旧源
+*.kxwa.top
 *.zddyr.top
 *.haitangw.cc
 *.haitangw.net
