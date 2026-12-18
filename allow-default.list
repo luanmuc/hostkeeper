@@ -26,6 +26,7 @@ u.y.163.com
 *.oiapi.net
 *.lzmhhh.com
 # v1.1.7：星海 v3.2.23 官方新域（yy.kxwa.top）；旧 *.zddyr.top 保留兼容旧源
+# v1.1.8：念心 MCP 直链域（mcp.nianxinxz.com）；其余新源域（migu.cn / kxwa.top / dpdns.org）已在上方放行
 *.kxwa.top
 *.zddyr.top
 *.haitangw.cc
@@ -34,5 +35,6 @@ u.y.163.com
 *.onrender.com
 *.xcvts.cn
 *.dpdns.org
+mcp.nianxinxz.com
 *.lingchuan.com
 *.wwwweb.top

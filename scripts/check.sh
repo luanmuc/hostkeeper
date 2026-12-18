@@ -204,6 +204,16 @@ else
   ok 'allow-default.list does not overlap block lists'
 fi
 
+printf '\nv1.1.8 Nianxin MCP allow delta\n'
+[ "$N_ALLOW" -ge 25 ] && ok "allow-default.list has $N_ALLOW rules (v1.1.8)" || bad "allow-default.list has only $N_ALLOW rules (v1.1.8)"
+grep -qxF 'mcp.nianxinxz.com' allow-default.list && ok 'Nianxin MCP allow rule present' || bad 'Nianxin MCP allow rule is missing'
+grep -qxF '*.kxwa.top' allow-default.list && ok 'Xinghai new-domain allow rule retained (v1.1.8)' || bad 'Xinghai new-domain allow rule was dropped (v1.1.8)'
+if awk 'FNR==NR { if ($0 !~ /^#/ && $0 != "") a[$0]=1; next } $0 !~ /^#/ && $0 != "" && ($0 in a) { hit=1 } END { exit hit ? 0 : 1 }' allow-default.list block-default.list block-default-adn.list block-default-coolapk.list >/dev/null 2>&1; then
+  bad 'allow-default.list overlaps a block list (v1.1.8)'
+else
+  ok 'allow-default.list does not overlap block lists (v1.1.8)'
+fi
+
 printf '\nv1.1.1 final contract\n'
 
 grep -qF 'source_error_text' hostkeeper.sh && ok 'source failure text mapping present' || bad 'source failure text mapping is missing'

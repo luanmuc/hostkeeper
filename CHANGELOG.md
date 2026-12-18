@@ -1,3 +1,14 @@
+## v1.1.8（2026-12-18）
+
+- 触发：`lx-music-source` v9.9.0 新接入 `nianxinMcp` 念心 MCP 源（wy/tx/kg，含 wy 96kHz/24bit 与 tx 44.1kHz/24bit），直链入口为 `mcp.nianxinxz.com`。按既定“音源新增/换域主动同步放行，不再逐次询问”的约定直接补入，避免被第三方列表误拦导致新源整条不可用。
+- 变更：`allow-default.list` 24 → **25 条**，第三方聚合段新增精确项 `mcp.nianxinxz.com`；其余新源域 `*.migu.cn`、`*.kxwa.top`、`*.dpdns.org` 已在清单中，不重复添加；酷我 kwstream 是裸 IP 直连，不在 hosts 能力内。只改随包放行数据，不改 `allow_seed()` 逻辑。
+- 合并：既有设备下次启动 `ensure_dirs()` 时自动补入缺失的 `mcp.nianxinxz.com` 1 条；用户自定义规则逐字保留、不重排；清单缺失静默，不破坏 `allow.list`。
+- 契约：`scripts/check.sh` 新增 v1.1.8 段——25 条下限、`mcp.nianxinxz.com` 必须存在、`*.kxwa.top` 保留、allow 与三个 block 清单零交集。
+- 版本：v1.1.7 → v1.1.8，versionCode 18 → 19；五处版本串与三处 `?v=` 同步。
+- 验证：`check.sh` 全绿（RC=0）；`allow_seed` 19/19 PASS（R-01~R-09：全新 25 条、既有 24 条只补 1 条、用户行保留且原顺序不变、幂等、缺换行不粘连、缺清单静默、`mcp.nianxinxz.com` 与 `yy.kxwa.top` 命中、四个反例不命中、allow/block 零交集）；真实 `AWK_COMPILE` 端到端 5/5：输入 `mcp.nianxinxz.com`/`yy.kxwa.top`/`app.c.vip.migu.cn`/`evil.example.com`/`evil.nianxinxz.com`，前三个放行、后两个输出 `0.0.0.0`（`ALLOWED=3` / `TOTAL=2` / `BLOCKED=0`）；包 453,738 字节，SHA256 `f38d879b85557316034267879e2723fea4dc5dc32326f902180e0842e7fe7ee2`；`unzip -t` 通过；zip 内 allow 25 条。
+- 边界：hosts 层只能保证“HostKeeper 自身不拦 `mcp.nianxinxz.com`”；HTTPDNS/IP 直连不在模块能力内；source 302 后的第三方 CDN 由既有 allow 规则覆盖。
+- 状态：本地单一提交，未推送；tag / GitHub Release 未创建。真机 v1.1.7→v1.1.8 升级、念心源实际播放、管理器矩阵、重启/断电、72h/7d 长稳仍 BLOCKED。
+
 ## v1.1.7（2026-12-10）
 
 - 触发：`lx-music-source` v9.4.0 / R85 把星海后端从被注册局封禁的 `zddyr.top` 迁到官方新域 `yy.kxwa.top`。HostKeeper 若把新域当广告域拦截，音源会整条不可用；用户明确要求“加呀，避免拦截”。
