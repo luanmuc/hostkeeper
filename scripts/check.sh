@@ -214,6 +214,20 @@ else
   ok 'allow-default.list does not overlap block lists (v1.1.8)'
 fi
 
+printf '\nv1.1.9 Xinghai-style source new-domain allow delta (v9.14)
+'
+[ "$N_ALLOW" -ge 28 ] && ok "allow-default.list has $N_ALLOW rules (v1.1.9)" || bad "allow-default.list has only $N_ALLOW rules (v1.1.9)"
+grep -qxF 'api.cxzja.cn' allow-default.list && ok 'CXZJA NetEase source allow rule present' || bad 'CXZJA NetEase source allow rule is missing'
+grep -qxF 'api.bileizhen.top' allow-default.list && ok 'LeiZ NetEase source allow rule present' || bad 'LeiZ NetEase source allow rule is missing'
+grep -qxF 'metingapi.nanorocky.top' allow-default.list && ok 'NanoRocky NetEase source allow rule present' || bad 'NanoRocky NetEase source allow rule is missing'
+grep -qxF 'mcp.nianxinxz.com' allow-default.list && ok 'Nianxin MCP allow rule retained (v1.1.9)' || bad 'Nianxin MCP allow rule was dropped (v1.1.9)'
+grep -qxF '*.kxwa.top' allow-default.list && ok 'Xinghai new-domain allow rule retained (v1.1.9)' || bad 'Xinghai new-domain allow rule was dropped (v1.1.9)'
+if awk 'FNR==NR { if ($0 !~ /^#/ && $0 != "") a[$0]=1; next } $0 !~ /^#/ && $0 != "" && ($0 in a) { hit=1 } END { exit hit ? 0 : 1 }' allow-default.list block-default.list block-default-adn.list block-default-coolapk.list >/dev/null 2>&1; then
+  bad 'allow-default.list overlaps a block list (v1.1.9)'
+else
+  ok 'allow-default.list does not overlap block lists (v1.1.9)'
+fi
+
 printf '\nv1.1.1 final contract\n'
 
 grep -qF 'source_error_text' hostkeeper.sh && ok 'source failure text mapping present' || bad 'source failure text mapping is missing'

@@ -1,3 +1,11 @@
+## v1.1.9（2026-12-20）
+
+- 变更：`allow-default.list` 25 → **28 条**，第三方聚合段新增精确项 `api.cxzja.cn`（CXZJA 网易补源）、`api.bileizhen.top`（LeiZ 网易补源）、`metingapi.nanorocky.top`（NanoRocky 网易补源），对应 `lx-music-source` v9.14.0 三条独立 wy 线路；`*.kxwa.top`、`*.zddyr.top`、`mcp.nianxinxz.com` 全部保留。只改随包放行数据与版本契约，不改 `allow_seed()` 逻辑。
+- 契约：`scripts/check.sh` 新增 v1.1.9 段——28 条下限、三条新规则必须存在、mcp/kxwa 保留、allow 与三个 block 清单零交集。
+- 版本：v1.1.8 → v1.1.9，versionCode 19 → 20；五处版本串与三处 `?v=` 同步。
+- 验证：`check.sh` 全绿（RC=0）；`allow_seed` 28/28 PASS（全新 28 条、既有 v1.1.8 25 条+用户行只补 3 条共 29、用户行保留且顺序不变、幂等、缺换行不粘连、缺清单静默、5 正例/8 反例、allow/block 零交集）；真实 `AWK_COMPILE` 8/8（ALLOWED=5 / TOTAL=3 / BLOCKED=0）；包 `HostKeeper-v1.1.9.zip` 453,828 字节 SHA256 `4d94d491ae8d62fbf6130f2703aeaa3500bc119829b0b7549957496c12544d6e`；`unzip -t` 通过；包内 allow 28 条、module.prop v1.1.9/20。真机 v1.1.8→v1.1.9 升级、三条新源实际播放、管理器矩阵、重启/断电、72h/7d 长稳仍 BLOCKED。
+- 状态：本地单一提交，未推送；tag / GitHub Release 未创建。
+
 ## v1.1.8（2026-12-18）
 
 - 触发：`lx-music-source` v9.9.0 新接入 `nianxinMcp` 念心 MCP 源（wy/tx/kg，含 wy 96kHz/24bit 与 tx 44.1kHz/24bit），直链入口为 `mcp.nianxinxz.com`。按既定“音源新增/换域主动同步放行，不再逐次询问”的约定直接补入，避免被第三方列表误拦导致新源整条不可用。
