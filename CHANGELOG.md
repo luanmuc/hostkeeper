@@ -1,3 +1,11 @@
+## v1.2.1（2026-12-22）
+
+- 变更：`allow-default.list` 31 → **33 条**，按 `lx-music-source` v10.1.0 新增端点补齐两个此前漏放行的音源 API 域——`beta-luna.douyin.com`（汽水原始 WAV `track_v2` 校验）、`api-vehicle.volcengine.com`（汽水原始 WAV `vehicle/v1/video/url` 取链）；`*.kugou.com`、`*.kxwa.top`、`mcp.nianxinxz.com`、`api.audius.co`、`api.vkeys.cn`、`api.xunhuisi.store` 等历史规则全部保留。只改随包放行数据与版本契约，不改 `allow_seed()` 逻辑。
+- 契约：`scripts/check.sh` 新增 v1.2.1 段——33 条下限、两条新规则必须存在、历史音源规则保留、allow 与三个 block 清单零交集。
+- 版本：v1.2.0 → v1.2.1，versionCode 21 → 22；五处版本串与三处 `?v=` 同步。
+- 验证：`check.sh` 全绿（RC=0）；`allow_seed` 回归 PASS；真实编译正反例 PASS；包 `HostKeeper-v1.2.1.zip` 见 `out/RELEASE-v1.2.1.md`；真机升级、汽水 WAV 实际播放、管理器矩阵、重启/断电、72h/7d 长稳仍 BLOCKED。
+- 状态：本地单一提交，未推送；tag / GitHub Release 未创建。
+
 ## v1.2.0（2026-12-21）
 
 - 变更：`allow-default.list` 28 → **31 条**，按 `lx-music-source` v10.0.0 Manifest v2 端点单一真源派生补齐三个此前漏放行的音源 API 域——`api.audius.co`（Audius au 搜索/榜单/取链）、`api.vkeys.cn`（落月 tx 第三源）、`api.xunhuisi.store`（咪咕官方 mg 源）；`*.kxwa.top`、`mcp.nianxinxz.com`、`api.cxzja.cn`、`api.bileizhen.top`、`metingapi.nanorocky.top` 全部保留。只改随包放行数据与版本契约，不改 `allow_seed()` 逻辑。
