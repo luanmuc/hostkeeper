@@ -1,3 +1,11 @@
+## v1.2.0（2026-12-21）
+
+- 变更：`allow-default.list` 28 → **31 条**，按 `lx-music-source` v10.0.0 Manifest v2 端点单一真源派生补齐三个此前漏放行的音源 API 域——`api.audius.co`（Audius au 搜索/榜单/取链）、`api.vkeys.cn`（落月 tx 第三源）、`api.xunhuisi.store`（咪咕官方 mg 源）；`*.kxwa.top`、`mcp.nianxinxz.com`、`api.cxzja.cn`、`api.bileizhen.top`、`metingapi.nanorocky.top` 全部保留。只改随包放行数据与版本契约，不改 `allow_seed()` 逻辑。
+- 契约：`scripts/check.sh` 新增 v1.2.0 段——31 条下限、三条新规则必须存在、历史音源规则保留、allow 与三个 block 清单零交集。
+- 版本：v1.1.9 → v1.2.0，versionCode 20 → 21；五处版本串与三处 `?v=` 同步。
+- 验证：`check.sh` 全绿（RC=0）；`allow_seed` 31/31 PASS；真实编译正反例 PASS；包 `HostKeeper-v1.2.0.zip` 见 `out/RELEASE-v1.2.0.md`；真机升级、三条新源实际播放、管理器矩阵、重启/断电、72h/7d 长稳仍 BLOCKED。
+- 状态：本地单一提交，未推送；tag / GitHub Release 未创建。
+
 ## v1.1.9（2026-12-20）
 
 - 变更：`allow-default.list` 25 → **28 条**，第三方聚合段新增精确项 `api.cxzja.cn`（CXZJA 网易补源）、`api.bileizhen.top`（LeiZ 网易补源）、`metingapi.nanorocky.top`（NanoRocky 网易补源），对应 `lx-music-source` v9.14.0 三条独立 wy 线路；`*.kxwa.top`、`*.zddyr.top`、`mcp.nianxinxz.com` 全部保留。只改随包放行数据与版本契约，不改 `allow_seed()` 逻辑。

@@ -228,6 +228,20 @@ else
   ok 'allow-default.list does not overlap block lists (v1.1.9)'
 fi
 
+printf '\nv1.2.0 Manifest v2 derived source allow delta (v10.0.0)\n'
+[ "$N_ALLOW" -ge 31 ] && ok "allow-default.list has $N_ALLOW rules (v1.2.0)" || bad "allow-default.list has only $N_ALLOW rules (v1.2.0)"
+grep -qxF 'api.audius.co' allow-default.list && ok 'Audius source allow rule present' || bad 'Audius source allow rule is missing'
+grep -qxF 'api.vkeys.cn' allow-default.list && ok 'Luoyue tx source allow rule present' || bad 'Luoyue tx source allow rule is missing'
+grep -qxF 'api.xunhuisi.store' allow-default.list && ok 'Migu official source allow rule present' || bad 'Migu official source allow rule is missing'
+grep -qxF 'api.cxzja.cn' allow-default.list && ok 'CXZJA allow rule retained (v1.2.0)' || bad 'CXZJA allow rule was dropped (v1.2.0)'
+grep -qxF 'mcp.nianxinxz.com' allow-default.list && ok 'Nianxin MCP allow rule retained (v1.2.0)' || bad 'Nianxin MCP allow rule was dropped (v1.2.0)'
+grep -qxF '*.kxwa.top' allow-default.list && ok 'Xinghai new-domain allow rule retained (v1.2.0)' || bad 'Xinghai new-domain allow rule was dropped (v1.2.0)'
+if awk 'FNR==NR { if ($0 !~ /^#/ && $0 != "") a[$0]=1; next } $0 !~ /^#/ && $0 != "" && ($0 in a) { hit=1 } END { exit hit ? 0 : 1 }' allow-default.list block-default.list block-default-adn.list block-default-coolapk.list >/dev/null 2>&1; then
+  bad 'allow-default.list overlaps a block list (v1.2.0)'
+else
+  ok 'allow-default.list does not overlap block lists (v1.2.0)'
+fi
+
 printf '\nv1.1.1 final contract\n'
 
 grep -qF 'source_error_text' hostkeeper.sh && ok 'source failure text mapping present' || bad 'source failure text mapping is missing'
