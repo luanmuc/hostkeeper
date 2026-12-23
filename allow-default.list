@@ -46,6 +46,9 @@ metingapi.nanorocky.top
 api.audius.co
 api.vkeys.cn
 api.xunhuisi.store
+# v1.2.2：补齐 v10.3 漏放行 api.yunmge.com 与 v10.7.0 念心 kw 旧直链 music.nxinxz.com
+api.yunmge.com
+music.nxinxz.com
 # v1.2.1：lx-music-source v10.1.0 汽水原始 WAV 端点（track_v2 / vehicle）
 beta-luna.douyin.com
 api-vehicle.volcengine.com
