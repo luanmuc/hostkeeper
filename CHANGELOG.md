@@ -1,3 +1,10 @@
+## v1.2.3（2026-12-25）
+
+- 变更：`allow-default.list` 35 → **36 条**，新增 `molan.guoyue2010.cn`（`lx-music-source` v10.13.0 `qishuiFallback` 汽水 molan 网关 `http://molan.guoyue2010.cn/qishui2.php`，HTTP 入口，仅精确域名放行；`nmsublist.kuwo.cn` 已由既有 `*.kuwo.cn` 覆盖）。只改随包放行数据与版本契约，不改 `allow_seed()` 逻辑。
+- 契约：`scripts/check.sh` 新增 v1.2.3 段——36 条下限、molan 规则存在、历史音源规则保留、allow 与三个 block 清单零交集。
+- 版本：v1.2.2 → v1.2.3，versionCode 23 → 24；五处版本串与三处 `?v=` 同步。
+- 验证：`check.sh` 全绿（RC=0）；`allow_seed` 回归 PASS；真实编译正反例 PASS；包 `HostKeeper-v1.2.3.zip` 见 `out/RELEASE-v1.2.3.md`；真机升级、molan 实际播放、管理器矩阵、重启/断电、72h/7d 长稳仍 BLOCKED。
+
 ## v1.2.2（2026-12-23）
 
 - 变更：`allow-default.list` 33 → **35 条**，补齐两条音源端点漏放行——`api.yunmge.com`（`lx-music-source` v10.3.0 `yunmgeKw` 酷我补源，此前 v10.3 漏入 HostKeeper）与 `music.nxinxz.com`（v10.7.0 `nianxinMcp` kw 旧直链备援）；`mcp.nianxinxz.com`、`beta-luna.douyin.com`、`api-vehicle.volcengine.com` 等历史规则全部保留。只改随包放行数据与版本契约，不改 `allow_seed()` 逻辑。

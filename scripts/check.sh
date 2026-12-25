@@ -267,6 +267,17 @@ else
   ok 'allow-default.list does not overlap block lists (v1.2.2)'
 fi
 
+printf '\nv1.2.3 qishui molan gateway allow delta (molan.guoyue2010.cn)\n'
+[ "$N_ALLOW" -ge 36 ] && ok "allow-default.list has $N_ALLOW rules (v1.2.3)" || bad "allow-default.list has only $N_ALLOW rules (v1.2.3)"
+grep -qxF 'molan.guoyue2010.cn' allow-default.list && ok 'Qishui molan gateway allow rule present (v1.2.3)' || bad 'Qishui molan gateway allow rule is missing (v1.2.3)'
+grep -qxF 'api.yunmge.com' allow-default.list && ok 'Yunmge Kuwo source allow rule retained (v1.2.3)' || bad 'Yunmge Kuwo source allow rule was dropped (v1.2.3)'
+grep -qxF 'music.nxinxz.com' allow-default.list && ok 'Nianxin kw legacy source allow rule retained (v1.2.3)' || bad 'Nianxin kw legacy source allow rule was dropped (v1.2.3)'
+if awk 'FNR==NR { if ($0 !~ /^#/ && $0 != "") a[$0]=1; next } $0 !~ /^#/ && $0 != "" && ($0 in a) { hit=1 } END { exit hit ? 0 : 1 }' allow-default.list block-default.list block-default-adn.list block-default-coolapk.list >/dev/null 2>&1; then
+  bad 'allow-default.list overlaps a block list (v1.2.3)'
+else
+  ok 'allow-default.list does not overlap block lists (v1.2.3)'
+fi
+
 printf '\nv1.1.1 final contract\n'
 
 grep -qF 'source_error_text' hostkeeper.sh && ok 'source failure text mapping present' || bad 'source failure text mapping is missing'
