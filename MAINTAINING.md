@@ -12,7 +12,7 @@
 | `webroot/index.html` | `#ver` 品牌兜底、`#credits-ver` 页脚、3 处 `?v=` 缓存参数（第 14-15、25、213、244 行） | 页面加载后会被接口值覆盖 |
 | `customize.sh` | `HK_VER` 兜底（第 4 行） | module.prop 读不到时的安装横幅兜底 |
 
-发布时上表所有值必须一致；`version=`、`HK_VER`、`VERSION` 与页面显示文本都保留 `v` 前缀。
+发布时上表所有值必须一致；`version=`、`HK_VER`、`VERSION` 与页面显示文本都保留 `v` 前缀。**v1.2.4 起只改 `module.prop`，再运行 `sh scripts/sync-version.sh` 自动派生其余四处；`sh scripts/sync-version.sh --check`（已接入 `scripts/check.sh`）校验零漂移；不要手改派生的旧版本号。** WebUI 命令契约由 `node scripts/check-webui-contract.js` 校验（`app.js` 字面量命令必须在 `hostkeeper.sh` `dispatch()` 有路由）。
 
 ## 1.1 用户可见文案语言
 

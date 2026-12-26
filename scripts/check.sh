@@ -330,6 +330,16 @@ else
   esac
 fi
 
+printf '\nv1.2.4 version single-source + webui command contract\n'
+if sh scripts/sync-version.sh --check >/dev/null 2>&1; then ok 'sync-version.sh --check 与 module.prop 一致'; else bad '版本派生字段与 module.prop 不一致（跑 sh scripts/sync-version.sh）'; fi
+[ -f scripts/sync-version.sh ] && ok 'version sync script exists' || bad 'scripts/sync-version.sh missing'
+[ -f scripts/check-webui-contract.js ] && ok 'webui contract script exists' || bad 'scripts/check-webui-contract.js missing'
+if command -v node >/dev/null 2>&1; then
+  node scripts/check-webui-contract.js >/dev/null 2>&1 && ok 'WebUI literal commands all routed by dispatch()' || bad 'WebUI command contract failed (run node scripts/check-webui-contract.js)'
+else
+  warn 'node is not installed; skipped webui command contract'
+fi
+
 printf '\nVersion consistency\n'
 if [ -n "${VER:-}" ] && [ -n "${VCODE:-}" ]; then
   grep -qF "HK_VER=$VER" hostkeeper.sh && ok "hostkeeper.sh HK_VER=$VER" || bad "hostkeeper.sh HK_VER is not $VER"

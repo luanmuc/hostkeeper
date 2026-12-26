@@ -1,3 +1,10 @@
+## v1.2.4（2026-12-26）
+
+- 变更：**版本号单一源工具化**——新增 `scripts/sync-version.sh`：只改 `module.prop` 后运行该脚本，自动派生 `hostkeeper.sh`（`HK_VER`/`HK_VCODE`）、`customize.sh` 兜底、`webroot/app.js` 兜底、`webroot/index.html` 品牌/页脚/3 处 `?v=`；`--check` 模式校验漂移。新增 `scripts/check-webui-contract.js`：校验 `webroot/app.js` 中所有字面量命令（25 个）都在 `hostkeeper.sh` `dispatch()` 有路由（当前 27 条路由）。`scripts/check.sh` 增补 v1.2.4 段并接入两项检查。
+- 版本：`v1.2.3 → v1.2.4`，versionCode `24 → 25`；由 `sh scripts/sync-version.sh` 自动派生（module.prop 单一真源，不再手工改 5 个文件）。
+- 验证：`sync-version.sh --check` OK（幂等）；`check-webui-contract.js` 25 命令全路由；`check.sh` 全绿（RC=0）；`package.sh` 产出 454,095 字节 SHA256 `33cc09cf88fcebbf687f1db2160c617f19ab34bf3b5231b7a5c76ae80f1d7717`；真机升级/长稳仍 BLOCKED。
+- 状态：本地单一提交，未推送；tag / GitHub Release 未创建。
+
 ## v1.2.3（2026-12-25）
 
 - 变更：`allow-default.list` 35 → **36 条**，新增 `molan.guoyue2010.cn`（`lx-music-source` v10.13.0 `qishuiFallback` 汽水 molan 网关 `http://molan.guoyue2010.cn/qishui2.php`，HTTP 入口，仅精确域名放行；`nmsublist.kuwo.cn` 已由既有 `*.kuwo.cn` 覆盖）。只改随包放行数据与版本契约，不改 `allow_seed()` 逻辑。
